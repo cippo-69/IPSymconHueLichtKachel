@@ -412,6 +412,10 @@ class HueLichtKachel extends IPSModuleStrict
 
     public function MessageSink(int $TimeStamp, int $SenderID, int $Message, array $Data): void
     {
+        // Beim Start (KR_INIT) und Herunterfahren sind andere Instanzen evtl. noch nicht verfügbar
+        if (IPS_GetKernelRunlevel() !== KR_READY) {
+            return;
+        }
         $this->Push();
     }
 
@@ -703,7 +707,8 @@ class HueLichtKachel extends IPSModuleStrict
 
     private function HueOk(int $id): bool
     {
-        return $id > 0 && IPS_InstanceExists($id) && IPS_GetInstance($id)['ModuleInfo']['ModuleID'] === self::HUE_GUID;
+        // Vor KR_READY liefert IPS_GetProperty der Hue-Instanz "InstanceInterface is not available"
+        return $id > 0 && IPS_GetKernelRunlevel() === KR_READY && IPS_InstanceExists($id) && IPS_GetInstance($id)['ModuleInfo']['ModuleID'] === self::HUE_GUID;
     }
 
     /** Variablen der Hue-Instanz nach Ident (nur vorhandene). */
@@ -768,7 +773,7 @@ class HueLichtKachel extends IPSModuleStrict
     private function DesignCSS(): string
     {
         $id = $this->DesignID();
-        if ($id <= 0 || !function_exists('W5D_GetCSS')) {
+        if ($id <= 0 || !function_exists('W5D_GetCSS') || IPS_GetKernelRunlevel() !== KR_READY) {
             return '';
         }
         return W5D_GetCSS($id) . (function_exists('W5D_GetTileCSS') ? W5D_GetTileCSS($id) : '');
