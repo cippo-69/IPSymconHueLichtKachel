@@ -53,6 +53,13 @@ class HueLichtKachel extends IPSModuleStrict
     {
         parent::ApplyChanges();
 
+        // Beim IPS-Start (KR_INIT) ist die Hue-Instanz evtl. noch nicht verfügbar; dann erst nach IPS_KERNELSTARTED
+        // einrichten, sonst bliebe die Instanz bis zur nächsten Änderung auf Status 201 (0.7.1, 01.12.2026).
+        $this->RegisterMessage(0, IPS_KERNELSTARTED);
+        if (IPS_GetKernelRunlevel() !== KR_READY) {
+            return;
+        }
+
         foreach ((array) json_decode($this->ReadAttributeString('Watched'), true) as $w) {
             $this->UnregisterMessage((int) $w[0], (int) $w[1]);
         }
@@ -412,6 +419,10 @@ class HueLichtKachel extends IPSModuleStrict
 
     public function MessageSink(int $TimeStamp, int $SenderID, int $Message, array $Data): void
     {
+        if ($Message === IPS_KERNELSTARTED) {
+            $this->ApplyChanges();
+            return;
+        }
         // Beim Start (KR_INIT) und Herunterfahren sind andere Instanzen evtl. noch nicht verfügbar
         if (IPS_GetKernelRunlevel() !== KR_READY) {
             return;
