@@ -43,6 +43,7 @@ Der Zugang liegt nur im Attribut der Instanz. Ab 0.4 übernehmen weitere Kacheln
 | Hue-Leuchte oder -Gruppe | Instanz des Moduls `HUEDevice` |
 | Einstellungsfenster | Kategorie, die der Regler-Knopf öffnet (optional) |
 | Ein/Aus über andere Variable | optional, z. B. ein Fade-Schalter mit eigenem Aktionsskript |
+| Überschrift in der Kachel (ab 0.8) | Text oben in der Kachel, leer = keine; gedacht für Kacheln, bei denen Titel und Vergrößern in den visuellen Einstellungen von Symcon ausgeblendet sind |
 | Szene abrufen | nur diese Lampe (Zustand der Lampe aus der Szene) oder ganze Szene (alle Lampen des Raums) |
 
 Geschaltet wird über die Aktionen der Hue-Variablen (`RequestAction`). Die Farbe geht über `PHUE_ColorSetOpt` mit der aktuellen

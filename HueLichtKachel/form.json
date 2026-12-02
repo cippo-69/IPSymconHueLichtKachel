@@ -1,5 +1,6 @@
 {
     "elements": [
+        { "type": "ValidationTextBox", "name": "TileTitle", "caption": "Überschrift in der Kachel (leer = keine)", "width": "400px" },
         { "type": "SelectInstance", "name": "HueID", "caption": "Hue-Leuchte oder -Gruppe (Modul Philips HUE)", "validModules": ["{83354C26-2732-427C-A781-B3F5CDF758B1}"], "width": "600px" },
         { "type": "SelectObject", "name": "DetailID", "caption": "Einstellungsfenster (Kategorie mit Link auf diese Instanz)", "width": "600px" },
         { "type": "Label", "caption": "Die kleine Kachel (unter 260 px Höhe) ist ein Regler-Knopf und öffnet das Einstellungsfenster. Ohne Kategorie öffnet sie das Visu-Fenster der Hue-Instanz." },

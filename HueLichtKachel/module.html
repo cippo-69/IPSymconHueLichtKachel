@@ -10,7 +10,7 @@
 #hl .sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 8px; }
 #hl .sw button { aspect-ratio: 1; min-height: 38px; border-radius: 50%; border: 0; cursor: pointer; background: var(--c); box-shadow: inset 0 0 0 1px var(--w5t-line); }
 #hl .sw button.on { box-shadow: 0 0 0 3px var(--w5t-fg); }
-body.knob #hl { padding: 38px 8px 6px; align-items: center; justify-content: center; gap: 4px; overflow: hidden; }
+body.knob #hl { padding: var(--w5t-top, 38px) 8px 6px; align-items: center; justify-content: center; gap: 4px; overflow: hidden; }
 #hl .knobbtn { width: min(64px, 52vh); height: min(64px, 52vh); border-radius: 50%; border: 0; padding: 0; cursor: pointer; display: grid; place-items: center; background: var(--w5t-bg2); box-shadow: 0 0 0 3px var(--lc, var(--w5t-line)), 0 0 18px 0 var(--lg, transparent); }
 #hl .knobbtn svg { width: 55%; height: 55%; }
 #hl .knobbtn.off { box-shadow: 0 0 0 3px var(--w5t-line); }
@@ -37,6 +37,15 @@ function handleMessage(data) {
 }
 function send(ident, value) { if (typeof requestAction === 'function') requestAction(ident, value); }
 function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+// Überschrift statt Symcon-Kacheltitel (Titel und Vergrößern in den visuellen Einstellungen ausgeblendet).
+// Leere Eigenschaft „Überschrift“ = alter Abstand für den Symcon-Titel. In der kleinen Ansicht kleiner.
+// Regler-Knopf (knob): kleine Überschrift; sehr flache Kachel (short): keine Überschrift, nur der kleine Abstand.
+function kt(s, el) {
+  var t = s && s.title ? String(s.title) : '', b = document.body.classList, c = b.contains('knob');
+  el.style.setProperty('--w5t-top', t ? (c ? '8px' : '16px') : '');
+  if (!t || b.contains('short')) return '';
+  return '<div class="kt" style="font-size:' + (c ? 14 : 18) + 'px;font-weight:400;line-height:1.2;flex:none">' + esc(t) + '</div>';
+}
 window.addEventListener('resize', function () { if (HL.s && !HL.busy) render(); });
 
 /* Farben */
@@ -78,13 +87,13 @@ function render() {
   var knob = window.innerHeight < KNOB_H && canOpen();
   document.body.classList.toggle('knob', knob);
   document.body.classList.toggle('short', window.innerHeight < 120);
-  if (!s.ok) { el.innerHTML = '<div class="sub">Keine Hue-Instanz ausgewählt.</div>'; return; }
+  if (!s.ok) { el.innerHTML = kt(s, el) + '<div class="sub">Keine Hue-Instanz ausgewählt.</div>'; return; }
   var lc = lampColor(s), on = s.on && s.reachable;
   el.style.setProperty('--lc', lc);
   el.style.setProperty('--lg', on ? lc : 'transparent');
 
   if (knob) {
-    el.innerHTML = '<button class="knobbtn' + (on ? '' : ' off') + '" id="open" aria-label="Einstellungen ' + esc(s.name) + '" title="Einstellungen">' + TUNE + '</button>'
+    el.innerHTML = kt(s, el) + '<button class="knobbtn' + (on ? '' : ' off') + '" id="open" aria-label="Einstellungen ' + esc(s.name) + '" title="Einstellungen">' + TUNE + '</button>'
       + '<span class="sub num knobval">' + (!s.reachable ? 'nicht erreichbar' : on ? (s.hasBri ? pct(s.bri) + ' %' : 'An') : 'Aus') + '</span>';
     document.getElementById('open').onclick = function () { try { openObject(s.detailId > 0 ? s.detailId : s.hueId); } catch (e) { /* nichts */ } };
     return;
@@ -143,7 +152,7 @@ function render() {
   h += '<div class="card"><span class="lbl">Effekte</span>';
   if (s.hasColor) h += '<div class="row"><div class="t"><span>Farbschleife</span><div class="sub">läuft durch alle Farben, bis sie ausgeschaltet wird</div></div><button class="tg' + (s.effect === 'colorloop' ? ' on' : '') + '" id="loop" role="switch" aria-label="Farbschleife"></button></div>';
   h += '<div class="acts"><button class="btn" data-alert="select">Einmal blinken</button><button class="btn" data-alert="lselect">15 s blinken</button><button class="btn" data-alert="none">Blinken stoppen</button></div></div>';
-  el.innerHTML = h;
+  el.innerHTML = kt(s, el) + h;
   bind();
 }
 

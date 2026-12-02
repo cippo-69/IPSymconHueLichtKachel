@@ -44,6 +44,8 @@ class HueLichtKachel extends IPSModuleStrict
         // Weitere Lampen (ab 0.6): [{InstanceID}] – bekommen dieselben Befehle wie die Hauptlampe (z. B. Decke 1 + Decke 2)
         $this->RegisterPropertyString('ExtraHue', '[]');
         $this->RegisterAttributeString('Pending', '');
+        // Überschrift in der Kachel (ab 0.8), leer = keine
+        $this->RegisterPropertyString('TileTitle', '');
         $this->RegisterAttributeString('GroupLights', '[]');
         $this->RegisterTimer('PowerWait', 0, 'HLK_PowerWait($_IPS[\'TARGET\']);');
         $this->SetVisualizationType(1);
@@ -432,7 +434,7 @@ class HueLichtKachel extends IPSModuleStrict
 
     public function GetVisualizationTile(): string
     {
-        $initial = '<script>handleMessage(' . json_encode(json_encode($this->BuildState())) . ');</script>';
+        $initial = '<script>handleMessage(' . json_encode(json_encode((['title' => $this->ReadPropertyString('TileTitle')] + $this->BuildState()))) . ');</script>';
         return '<style id="w5d">' . $this->DesignCSS() . '</style>' . file_get_contents(__DIR__ . '/module.html') . $this->DesignScript() . $initial;
     }
 
@@ -799,7 +801,7 @@ class HueLichtKachel extends IPSModuleStrict
 
     private function Push(): void
     {
-        $this->UpdateVisualizationValue(json_encode(['design' => $this->DesignCSS()] + $this->BuildState()));
+        $this->UpdateVisualizationValue(json_encode(['design' => $this->DesignCSS()] + (['title' => $this->ReadPropertyString('TileTitle')] + $this->BuildState())));
     }
 
     private function BuildState(): array
